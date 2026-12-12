@@ -1209,6 +1209,66 @@
 
 
 
+
+
+/* ========================================== */
+/* DIRECT CHECK: COMPACT & RIGID DESIGN       */
+/* ========================================== */
+#direct-grid .room-card {
+    border-radius: 0 !important; /* Remove all rounded edges */
+    padding: 16px !important;
+    margin-bottom: 8px !important;
+    background: rgba(15, 23, 42, 0.9) !important;
+    border: 1px solid rgba(99, 102, 241, 0.3) !important;
+    cursor: pointer;
+    transition: all 0.1s ease;
+    user-select: none; /* Prevent text selection, allow native link copy on long press */
+    -webkit-user-select: none;
+    touch-action: pan-y; /* Allow vertical scroll but capture horizontal swipe */
+}
+
+#direct-grid .room-card:active {
+    background: rgba(99, 102, 241, 0.2) !important;
+    transform: scale(0.98);
+}
+
+#direct-grid .room-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 0;
+}
+
+/* Hide the direct link text and button completely */
+#direct-grid .schedule-details,
+#direct-grid .verify-btn {
+    display: none !important;
+}
+
+/* ========================================== */
+/* GLOBAL SWIPE NAVIGATION                    */
+/* ========================================== */
+body {
+    overflow-x: hidden; /* Prevent horizontal page scroll */
+    touch-action: pan-y; /* Allow vertical scrolling */
+}
+
+.tab-content-panel {
+    transition: opacity 0.2s ease;
+}
+
+/* Smooth active state for tab buttons */
+.tab-btn.active {
+    transform: translateY(-1px);
+}
+
+
+
+        
+
+
+
+
 /*Compatible and User friendliness for phone users*/
 /* MOBILE RESPONSIVENESS */
 @media (max-width: 768px) {
@@ -2702,6 +2762,10 @@ async function loadDirectCheck() {
     }
 }
 
+
+
+
+
 function renderDirectCheck(rooms) {
     const grid = document.getElementById('direct-grid');
     
@@ -2715,24 +2779,20 @@ function renderDirectCheck(rooms) {
         const card = document.createElement("div");
         card.className = "room-card";
         
-        // Create a clean, clickable link card
-        card.innerHTML = `
-            <div class="card-header">
-                <div class="room-title">Room ${room.number}</div>
-            </div>
-            <div class="schedule-details" style="margin-bottom: 16px; word-break: break-all;">
-                <strong>Direct Link:</strong><br>
-                <span style="color: var(--accent-indigo); font-size: 13px;">${room.link}</span>
-            </div>
-            <a href="${room.link}" target="_blank" rel="noopener noreferrer" class="verify-btn" 
-               style="background: rgba(99, 102, 241, 0.2); border-color: rgba(99, 102, 241, 0.4); color: white; justify-content: center;">
-                🔗 Open Room Page
-            </a>
-        `;
+        // Entire card is now a clickable element
+        card.innerHTML = `<div class="room-title">Room ${room.number}</div>`;
+        
+        // Navigate WITHOUT opening a new tab
+        card.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.location.href = room.link; 
+        });
+        
         grid.appendChild(card);
     });
 }
 
+        
 function filterDirectCheck() {
     const query = document.getElementById('direct-search-input').value.toLowerCase().trim();
     
@@ -2746,6 +2806,57 @@ function filterDirectCheck() {
 }
 
 
+
+
+
+
+
+
+
+
+
+// ==========================================
+// GLOBAL SWIPE GESTURE NAVIGATION
+// ==========================================
+let touchStartX = 0;
+let touchEndX = 0;
+const minSwipeDistance = 50; // Minimum pixels to trigger a swipe
+
+document.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+}, { passive: true });
+
+document.addEventListener('touchend', (e) => {
+    touchEndX = e.changedTouches[0].screenX;
+    handleSwipe();
+}, { passive: true });
+
+function handleSwipe() {
+    const distance = touchEndX - touchStartX;
+    if (Math.abs(distance) < minSwipeDistance) return;
+
+    const tabs = ['live', 'future', 'blueprint', 'directory', 'fast', 'direct'];
+    let currentTab = tabs.find(t => document.getElementById(`tab-${t}-btn`)?.classList.contains('active'));
+    let currentIndex = tabs.indexOf(currentTab);
+    
+    if (currentIndex === -1) return;
+
+    // Swipe Left -> Next Tab
+    if (distance < -minSwipeDistance && currentIndex < tabs.length - 1) {
+        switchTab(tabs[currentIndex + 1]);
+    } 
+    // Swipe Right -> Previous Tab
+    else if (distance > minSwipeDistance && currentIndex > 0) {
+        switchTab(tabs[currentIndex - 1]);
+    }
+}
+
+
+
+
+
+
+        
         
     </script>
 
